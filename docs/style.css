@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{margin:0;background:#008080;font:14px Tahoma,'MS Sans Serif',Verdana,sans-serif;color:#000;min-height:100vh}
+.desk{padding:14px 10px 40px;max-width:980px;margin:0 auto}
+.win{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:1px 1px 0 #000}
+.title{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:4px 6px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.btns b{display:inline-block;width:20px;height:18px;line-height:15px;text-align:center;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;margin-left:3px;font-size:12px}
+.body{padding:12px}h2{font-size:14px;margin:16px 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.btn{font:inherit;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:8px 14px;min-height:36px;cursor:pointer;color:#000;display:inline-flex;align-items:center}
+.btn:active{border-color:#404040 #fff #fff #404040}.btn:disabled{color:#808080;text-shadow:1px 1px #fff;cursor:not-allowed}
+.btn:focus-within,.btn:focus-visible,input:focus-visible+*{outline:1px dotted #000;outline-offset:-5px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.chk{display:flex;align-items:center;gap:6px;min-height:36px}.chk input{width:18px;height:18px}
+.status{background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040;padding:6px 8px;margin:8px 0}
+.status.err{color:#a00000;font-weight:700}
+.inset{background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040}
+.scroll{overflow:auto;max-height:300px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #c0c0c0;padding:4px 8px;text-align:left;white-space:nowrap}th{background:#c0c0c0;position:sticky;top:0}
+fieldset{margin:8px 0;padding:8px}legend{padding:0 4px}
+a{color:#00e}
+@media(max-width:600px){.body{padding:8px}.btn{flex:1 1 140px;justify-content:center}}
