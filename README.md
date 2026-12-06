@@ -6,9 +6,11 @@
 A command line tool that profiles a CSV (column types, missing values, unique counts) and cleans it: tidy headers, trimmed whitespace, empty rows and duplicates removed, missing markers like `N/A` normalised, optional fill values. Standard library only.
 
 
-## Live demo (static)
+## Live demos
 
-GitHub Pages cannot run Python, so the `docs/` folder holds a static, in-browser demo of this project. It is responsive (checked at 375, 768 and 1280 px) and has its own visual style. The model or results come from this project's own Python code: `export_demo.py` writes `docs/data.js`, and `tests/` check the browser code against the Python output. The data is synthetic, so this is a teaching demo, not a benchmark.
+**Real Python in the browser:** [python.html](https://ryadlagdim.github.io/csv-data-cleaner/python.html) runs this project's actual `csvclean/core.py` with Pyodide (CPython compiled to WebAssembly). No server; the CSV never leaves the page. First load downloads the Python runtime.
+
+**Static demo:** GitHub Pages cannot host a Python server, so `docs/index.html` is a static JavaScript port of the same project. It is responsive (checked at 375, 768 and 1280 px) and has its own visual style. The model or results come from this project's own Python code: `export_demo.py` writes `docs/data.js`, and `tests/` check the browser code against the Python output. The data is synthetic, so this is a teaching demo, not a benchmark.
 
 ![Desktop](screenshots/demo-desktop.png)
 

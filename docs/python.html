@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>CSV Cleaner - real Python in the browser</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="desk"><div class="win main"><div class="title"><span>CSVCLEAN.PY - PYTHON.EXE</span><span class="btns" aria-hidden="true"><b>_</b><b>&#9633;</b><b>x</b></span></div>
+<div class="body">
+<p>This page runs the project's <b>real Python code</b> (<a href="https://github.com/Ryadlagdim/csv-data-cleaner/blob/main/csvclean/core.py">csvclean/core.py</a>) in your browser with <a href="https://pyodide.org/">Pyodide</a> (CPython compiled to WebAssembly). No server, your data never leaves this page. First load downloads the Python runtime (a few MB). Prefer a fast load? Use the <a href="./">static demo</a>.</p>
+<p id="msg" role="status" class="status">Loading Python runtime...</p>
+<div class="bar"><button id="sample" type="button" class="btn" disabled>Load sample</button><label class="chk"><input id="dups" type="checkbox" checked> Drop duplicates</label><label class="chk"><input id="empty" type="checkbox" checked> Drop empty rows</label></div>
+<h2>CSV input (editable)</h2>
+<textarea id="src" class="inset" style="width:100%;height:140px;font:13px Consolas,monospace;padding:6px" spellcheck="false"></textarea>
+<div class="bar"><button id="run" type="button" class="btn" disabled>Run Python: profile + clean</button><button id="dl" type="button" class="btn" disabled>Save cleaned CSV</button></div>
+<fieldset class="win inset" id="rep" hidden><legend>Python report</legend><div id="report" style="padding:4px"></div></fieldset>
+<h2>Cleaned data (from Python)</h2><div class="scroll inset"><table id="out"></table></div>
+<h2>Column profile (from Python)</h2><div class="scroll inset"><table id="prof"></table></div>
+</div></div></div>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script>
+const msg = document.getElementById('msg');
+let runPy = null, coreSrc = null;
+
+function table(el, headers, rows) {
+  el.innerHTML = '';
+  const thead = el.createTHead().insertRow();
+  headers.forEach(h => { const th = document.createElement('th'); th.textContent = h; thead.appendChild(th); });
+  const tb = el.createTBody();
+  rows.forEach(r => { const tr = tb.insertRow(); r.forEach(c => { const td = tr.insertCell(); td.textContent = c; }); });
+}
+
+async function boot() {
+  try {
+    const pyodide = await loadPyodide();
+    const [glue, core, sample] = await Promise.all([
+      fetch('pyodide_glue.py').then(r => r.text()),
+      fetch('csvclean_core.py').then(r => r.text()),
+      fetch('messy.csv').then(r => r.text()),
+    ]);
+    pyodide.runPython(glue);
+    runPy = pyodide.globals.get('run');
+    coreSrc = core;
+    document.getElementById('src').value = sample;
+    msg.textContent = 'Python ready (Pyodide, running csvclean/core.py). Edit the CSV and run it.';
+    ['sample', 'run'].forEach(id => document.getElementById(id).disabled = false);
+  } catch (e) {
+    msg.textContent = 'Could not load the Python runtime: ' + e;
+    msg.classList.add('err');
+  }
+}
+
+document.getElementById('sample').onclick = async () => {
+  document.getElementById('src').value = await fetch('messy.csv').then(r => r.text());
+};
+
+document.getElementById('run').onclick = () => {
+  try {
+    const res = JSON.parse(runPy(coreSrc, document.getElementById('src').value,
+      document.getElementById('dups').checked, document.getElementById('empty').checked));
+    const rep = document.getElementById('rep'); rep.hidden = false;
+    const parts = Object.entries(res.report).map(([k, v]) => k.replace(/_/g, ' ') + ': ' + v);
+    document.getElementById('report').textContent = parts.length ? parts.join(' · ') : 'nothing to fix';
+    table(document.getElementById('out'), res.headers, res.rows);
+    const profRows = res.profile_after.map(p => [p.column, p.type, String(p.missing), String(p.unique)]);
+    table(document.getElementById('prof'), ['column', 'type', 'missing', 'unique'], profRows);
+    const dl = document.getElementById('dl');
+    dl.disabled = false;
+    dl.onclick = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([res.cleaned_csv], {type: 'text/csv'}));
+      a.download = 'cleaned.csv'; a.click(); URL.revokeObjectURL(a.href);
+    };
+    msg.textContent = 'Ran in Python: ' + res.rows.length + ' rows out.';
+    msg.classList.remove('err');
+  } catch (e) {
+    msg.textContent = 'Python error: ' + e;
+    msg.classList.add('err');
+  }
+};
+
+boot();
+</script></body></html>
