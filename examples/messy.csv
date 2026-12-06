@@ -1,0 +1,8 @@
+ Customer Name ,Order Date,Amount,Country,Paid
+Alice Martin,2026-01-05,120.50,France,yes
+  bob   stone ,2026-01-06,80,UK,no
+Alice Martin,2026-01-05,120.50,France,yes
+,,,,
+Chloe Dubois,2026-01-09,N/A,France,yes
+Dev Patel,2026-01-10,45.25,,no
+Eve Adams,2026-01-12,99,USA,yes
